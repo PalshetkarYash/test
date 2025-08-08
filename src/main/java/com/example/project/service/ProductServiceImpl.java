@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -41,7 +40,7 @@ public class ProductServiceImpl implements ProductService {
     public Optional<ProductDTO> getProductById(Integer productId) {
         return productRepository.findById(productId).map(this::convertToDTO);
     }
-    
+
     @Override
     @Transactional
     public ProductDTO createProduct(ProductRequestDTO request) {
@@ -93,33 +92,36 @@ public class ProductServiceImpl implements ProductService {
         productRepository.deleteById(productId);
     }
 
-    // --- New Methods ---
-    
-
-@Override
-@Transactional(readOnly = true)
-public List<ProductDTO.ProductDetailDTO> getProductDetails(Integer productId) {
-    // First, check if the product exists.
-    if (!productRepository.existsById(productId)) {
-        throw new EntityNotFoundException("Product not found with id: " + productId);
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProductDTO> getProductsByCategoryId(Integer categoryId) {
+        return productRepository.findByCategoryCtgMasterId(categoryId).stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
     
-    // Find all details for the product and convert them to DTOs.
-    List<ProductDetail> details = productDetailRepository.findByProductProductId(productId);
-    
-    return details.stream()
-            .map(detail -> new ProductDTO.ProductDetailDTO(
-                    detail.getConfig().getConfigName(),
-                    detail.getConfigDtls()
-            ))
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProductDTO> getProductsByCategoryName(String categoryName) {
+        return productRepository.findByCategory_CtgNameIgnoreCase(categoryName).stream()
+            .map(this::convertToDTO)
             .collect(Collectors.toList());
-}
+    }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductDTO> getProductsByCategoryId(Integer ctgMasterId) {
-        return productRepository.findByCategoryCtgMasterId(ctgMasterId).stream()
-                .map(this::convertToDTO)
+    public List<ProductDTO.ProductDetailDTO> getProductDetails(Integer productId) {
+        if (!productRepository.existsById(productId)) {
+            throw new EntityNotFoundException("Product not found with id: " + productId);
+        }
+        
+        List<ProductDetail> details = productDetailRepository.findByProductProductId(productId);
+        
+        return details.stream()
+                .map(detail -> new ProductDTO.ProductDetailDTO(
+                        detail.getConfig().getConfigName(),
+                        detail.getConfigDtls()
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -170,7 +172,6 @@ public List<ProductDTO.ProductDetailDTO> getProductDetails(Integer productId) {
     }
 
     private ProductDTO convertToDTO(Product product) {
-        // 1. Map the list of ProductDetail entities to a list of ProductDetailDTO records
         List<ProductDTO.ProductDetailDTO> detailDTOs = product.getDetails().stream()
                 .map(detail -> new ProductDTO.ProductDetailDTO(
                         detail.getConfig().getConfigName(),
@@ -178,16 +179,17 @@ public List<ProductDTO.ProductDetailDTO> getProductDetails(Integer productId) {
                 ))
                 .collect(Collectors.toList());
 
-        // 2. Call the main ProductDTO record's constructor with the new list
         return new ProductDTO(
                 product.getProductId(),
                 product.getProdName(),
                 product.getProdSdesc(),
                 product.getProdBdesc(),
                 product.getMrpPrice(),
+                product.getLoyalPrice(),
+                product.getLoyaltyPoints(),
                 product.getProductImg(),
                 product.getCategory().getCtgName(),
-                detailDTOs // Use the list of DTOs instead of the map
+                detailDTOs
         );
     }
 }

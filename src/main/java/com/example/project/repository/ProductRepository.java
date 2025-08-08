@@ -10,4 +10,6 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     
     // ✅ NEW: Finds all products associated with a given category ID.
     List<Product> findByCategoryCtgMasterId(Integer categoryId);
+    
+    List<Product> findByCategory_CtgNameIgnoreCase(String categoryName);
 }

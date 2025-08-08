@@ -1,15 +1,12 @@
-//package com.example.project.service;
-//
-//import com.example.project.model.CartMaster; // Or a DTO
-//import java.util.Optional;
-//
-//public interface CartService {
-//
-//    CartMaster createNewCart(Integer userId); // Simplified for this example
-//
-//    Optional<CartMaster> getCartById(Integer cartId);
-//    
-//    // In a real app, you would add methods like:
-//     CartMaster addProductToCart(Integer cartId, Integer productId, int quantity);
-//     void removeProductFromCart(Integer cartId, Integer productId);
-//}
+package com.example.project.service;
+
+import com.example.project.dto.*;
+import com.example.project.model.Order;
+
+public interface CartService {
+    CartDTO getCartForUser(Integer userId);
+    CartDTO addItemToCart(Integer userId, AddItemToCartRequest request);
+    CartDTO updateItemQuantity(Integer userId, Integer productId, UpdateQuantityRequest request);
+    CartDTO removeItemFromCart(Integer userId, Integer productId);
+    Order checkout(Integer userId, CheckoutRequest request);
+}

@@ -1,9 +1,9 @@
-//package com.example.project.model;
-//
-//public enum InvoiceStatus {
-//    Pending,
-//    Paid,
-//    Shipped,
-//    Delivered,
-//    Cancelled
-//}
+package com.example.project.model;
+
+public enum InvoiceStatus {
+    Pending,
+    Paid,
+    Shipped,
+    Delivered,
+    Cancelled
+}

@@ -1,6 +1,6 @@
-//package com.example.project.dto;
-//
-//public record ProductDetailDTO(
-//    String name,
-//    String value
-//) {}
+package com.example.project.dto;
+
+public record ProductDetailDTO(
+    String name,
+    String value
+) {}

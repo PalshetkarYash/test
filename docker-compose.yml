@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: emart_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 8676
+      MYSQL_DATABASE: emart_2025
+      MYSQL_USER: emart_user
+      MYSQL_PASSWORD: emart_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - emart_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Spring Boot Application
+  emart-app:
+    build: .
+    container_name: emart_application
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/emart_2025
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=8676
+      - JWT_SECRET=5367566B5970337336763979244226452948404D635166546A576E5A72347537
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - emart_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # MailHog for email testing (Development)
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: emart_mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - emart_network
+    profiles:
+      - dev
+
+volumes:
+  mysql_data:
+
+networks:
+  emart_network:
+    driver: bridge 

@@ -20,4 +20,7 @@ public interface ProductService {
     void removeDetailFromProduct(Integer productId, Integer detailId);
     
     List<ProductDTO.ProductDetailDTO> getProductDetails(Integer productId);
+    List<ProductDTO> getProductsByCategoryName(String categoryName);
+
 }
+

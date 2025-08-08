@@ -1,17 +1,26 @@
 package com.example.project.service;
 
+import com.example.project.dto.AddressRequestDTO;
+import com.example.project.dto.AddressResponseDTO;
+import com.example.project.dto.CreateUserRequestDTO;
 import com.example.project.dto.UpdateUserDTO;
-import com.example.project.model.Address;
-import com.example.project.model.User;
+import com.example.project.dto.UserResponseDTO;
 import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
-    User createUser(User user);
-    Optional<User> getUserById(Integer userId);
-    List<User> getAllUsers();
-    Address addAddressToUser(Integer userId, Address address);
-    Address updateUserAddress(Integer userId, Integer addressId, Address addressDetails);
+    // User methods
+    UserResponseDTO createUser(CreateUserRequestDTO request);
+    List<UserResponseDTO> getAllUsers();
+    Optional<UserResponseDTO> getUserById(Integer userId);
+    Optional<UserResponseDTO> getUserByUsername(String username);
+    UserResponseDTO updateUser(Integer userId, UpdateUserDTO userDetails);
+    void deleteUser(Integer userId);
+
+    // Address methods
+    List<AddressResponseDTO> getAddressesByUserId(Integer userId);
+    List<AddressResponseDTO> getAddressesByCity(String city);
+    AddressResponseDTO addAddressToUser(Integer userId, AddressRequestDTO addressRequest);
+    AddressResponseDTO updateUserAddress(Integer userId, Integer addressId, AddressRequestDTO addressRequest);
     void deleteUserAddress(Integer userId, Integer addressId);
-    User updateUser(Integer userId, UpdateUserDTO userDetails);
 }

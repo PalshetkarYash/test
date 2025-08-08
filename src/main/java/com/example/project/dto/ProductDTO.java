@@ -9,6 +9,8 @@ public record ProductDTO(
     String shortDescription,
     String longDescription,
     BigDecimal price,
+    BigDecimal loyalPrice,
+    BigDecimal loyaltyPoints,
     String imageUrl,
     String categoryName,
     List<ProductDetailDTO> details // This now correctly refers to the nested record
